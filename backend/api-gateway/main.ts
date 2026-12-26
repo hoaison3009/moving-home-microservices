@@ -47,11 +47,20 @@ async function main() {
     delete req.headers["x-user"];
     delete req.headers["x-role"];
     try {
-      if (!["/api/auth/login", "/api/auth/register", "/api/auth/refresh"].includes(req.path)) {
+      if (
+        ![
+          "/api/auth/login",
+          "/api/auth/register",
+          "/api/auth/refresh",
+        ].includes(req.path)
+      ) {
         const response = await request(identity + "/auth/me", {
           authorization: req.headers.authorization || "",
         });
-        if (!response.ok) return res.status(401).json({ message: "Phiên đăng nhập không hợp lệ" });
+        if (!response.ok)
+          return res
+            .status(401)
+            .json({ message: "Phiên đăng nhập không hợp lệ" });
         const user: any = await response.json();
         req.headers["x-user"] = user.id;
         req.headers["x-role"] = user.role;
@@ -59,9 +68,11 @@ async function main() {
       Object.assign(req.headers, carrier());
       await proxy(req, res, next);
     } catch {
-      if (!res.headersSent) res.status(503).json({ message: "Hệ thống đang khởi động" });
+      if (!res.headersSent)
+        res.status(503).json({ message: "Hệ thống đang khởi động" });
     }
   });
   await app.listen(3000, "0.0.0.0");
 }
+
 main();

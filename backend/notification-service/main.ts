@@ -8,12 +8,15 @@ const schema = `create table notes(event_id uuid primary key, customer uuid, mov
 create table seen(event_id uuid references notes, viewer uuid, primary key(event_id,viewer));`;
 let db: Awaited<ReturnType<typeof database>>;
 const events = new Subject<any>();
-const visible = "(n.customer=$1::uuid or n.mover=($1::uuid)::text or n.audience=$2 or $2='ADMIN')";
+const visible =
+  "(n.customer=$1::uuid or n.mover=($1::uuid)::text or n.audience=$2 or $2='ADMIN')";
+
 @Controller()
 class Notifications {
   @Get("health") health() {
     return { status: "UP" };
   }
+
   @Get("notifications") list(@Headers() h: Auth) {
     return db.query(
       "select n.*,s.viewer is not null as seen from notes n left join seen s on s.event_id=n.event_id and s.viewer=$1 where " +
@@ -22,6 +25,7 @@ class Notifications {
       [h["x-user"], h["x-role"]],
     );
   }
+
   @Post("notifications/read") async mark(@Headers() h: Auth) {
     await db.query(
       "insert into seen select n.event_id,$1::uuid from notes n where " +
@@ -31,6 +35,7 @@ class Notifications {
     );
     return { ok: true };
   }
+
   @Sse("notifications/stream") stream(@Headers() h: Auth) {
     return merge(
       interval(15000).pipe(map(() => ({ data: "ping" }))),
@@ -47,6 +52,7 @@ class Notifications {
     );
   }
 }
+
 @Module({ controllers: [Notifications] })
 class App {}
 async function main() {
@@ -65,7 +71,15 @@ async function main() {
           audit("notify", e);
           const rows = await db.query(
             "insert into notes(event_id,customer,mover,audience,code,state,order_id) values($1,$2,$3,$4,$5,$6,$7) on conflict do nothing returning event_id",
-            [e.eventId, e.customer, e.mover, e.audience, e.code, e.state, e.orderId],
+            [
+              e.eventId,
+              e.customer,
+              e.mover,
+              e.audience,
+              e.code,
+              e.state,
+              e.orderId,
+            ],
           );
           if (rows.length) events.next(e);
         },
@@ -80,4 +94,5 @@ async function main() {
   setup(app);
   await app.listen(3002, "0.0.0.0");
 }
+
 main();

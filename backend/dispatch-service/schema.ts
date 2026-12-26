@@ -10,6 +10,7 @@ create table assignments(
  exclude using gist(mover with =,tstzrange(starts,ends,'[)') with &&)
 );
 create table outbox(seq bigserial primary key,body jsonb not null);`;
+
 export function next(status: string) {
   const states = [
     "ASSIGNED",
