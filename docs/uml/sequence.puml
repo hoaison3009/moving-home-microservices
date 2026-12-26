@@ -1,0 +1,42 @@
+@startuml
+skinparam dpi 185
+skinparam defaultFontName Liberation Sans
+skinparam defaultFontSize 15
+skinparam shadowing false
+skinparam roundcorner 8
+skinparam ArrowColor #245269
+skinparam BackgroundColor white
+skinparam DefaultFontColor #122E41
+skinparam ClassBackgroundColor #F1F8F8
+skinparam ClassBorderColor #31766D
+skinparam UsecaseBackgroundColor #EAF5F3
+skinparam UsecaseBorderColor #31766D
+skinparam StateBackgroundColor #EAF5F3
+skinparam StateBorderColor #31766D
+skinparam ParticipantBackgroundColor #EAF5F3
+skinparam ParticipantBorderColor #31766D
+hide footbox
+actor "Khách" as C
+participant "Payment" as P
+database "payment_db" as DB
+queue "RabbitMQ" as Q
+participant "Order" as O
+C -> P : POST /payments + key
+P -> DB : Khóa theo khách và key
+alt Đã có giao dịch cùng nội dung
+ DB --> P : Bản ghi cũ
+ P --> C : Trả cùng mã giao dịch
+else Yêu cầu mới
+ P -> DB : Khóa kỳ thu
+ P -> O : Đọc đơn và tổng tiền
+ O --> P : CONFIRMED
+ P -> P : Thu cọc giả lập
+ P -> DB : Ghi giao dịch và outbox
+ DB --> P : Commit
+ P --> C : SUCCESS hoặc mô phỏng 504
+ P -> Q : deposit
+ Q --> O : Chuyển sự kiện
+ O -> O : Ghi inbox và DEPOSIT_PAID
+ O -> Q : Gửi thông báo qua outbox
+end
+@enduml

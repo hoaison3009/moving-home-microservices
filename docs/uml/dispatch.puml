@@ -1,0 +1,37 @@
+@startuml
+skinparam dpi 185
+skinparam defaultFontName Liberation Sans
+skinparam defaultFontSize 15
+skinparam shadowing false
+skinparam roundcorner 8
+skinparam ArrowColor #245269
+skinparam BackgroundColor white
+skinparam DefaultFontColor #122E41
+skinparam ClassBackgroundColor #F1F8F8
+skinparam ClassBorderColor #31766D
+skinparam UsecaseBackgroundColor #EAF5F3
+skinparam UsecaseBorderColor #31766D
+skinparam StateBackgroundColor #EAF5F3
+skinparam StateBorderColor #31766D
+skinparam ParticipantBackgroundColor #EAF5F3
+skinparam ParticipantBorderColor #31766D
+hide footbox
+actor "Điều phối" as D
+participant "Dispatch" as A
+participant "Order" as O
+participant "Identity" as I
+database "dispatch_db" as DB
+D -> A : Chọn đơn, xe, người, số giờ
+A -> O : Xem đơn
+O --> A : DEPOSIT_PAID và giờ đi
+A -> I : Danh sách nhân viên
+I --> A : Tài khoản khả dụng
+A -> DB : Khóa xe và giữ lịch HELD
+alt Lịch giao nhau hoặc trùng đơn
+ DB --> A : 23P01 hoặc 23505
+ A --> D : HTTP 409
+else Lịch hợp lệ
+ A -> DB : Ghi outbox và commit
+ A --> D : HTTP 201 (đang chờ xác nhận)
+end
+@enduml

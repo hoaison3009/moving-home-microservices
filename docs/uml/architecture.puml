@@ -1,0 +1,52 @@
+@startuml
+skinparam dpi 185
+skinparam defaultFontName Liberation Sans
+skinparam defaultFontSize 15
+skinparam shadowing false
+skinparam roundcorner 8
+skinparam ArrowColor #245269
+skinparam BackgroundColor white
+skinparam DefaultFontColor #122E41
+skinparam ClassBackgroundColor #F1F8F8
+skinparam ClassBorderColor #31766D
+skinparam UsecaseBackgroundColor #EAF5F3
+skinparam UsecaseBorderColor #31766D
+skinparam StateBackgroundColor #EAF5F3
+skinparam StateBorderColor #31766D
+skinparam ParticipantBackgroundColor #EAF5F3
+skinparam ParticipantBorderColor #31766D
+skinparam componentStyle rectangle
+[React + Nginx\nlocalhost:5173] as UI
+[NestJS Gateway\n3000] as GW
+UI -down-> GW : /api
+package "REST • Tài khoản và xử lý đơn" {
+[Identity\n8081] as I
+[Order + Saga\n8082] as O
+[Pricing\n8083] as P
+[Payment\n8084] as Y
+}
+package "REST • Vận hành" {
+[Dispatch\n3001] as D
+[Notification\n3002] as N
+}
+GW --> I
+GW --> O
+GW --> P
+GW --> Y
+GW --> D
+GW --> N
+queue "moving.orders" as Q
+queue "moving.notes" as T
+P ..> Q
+Y ..> Q
+D ..> Q
+Q ..> O
+O ..> T
+T ..> N
+queue "moving.dispatch" as C
+queue "moving.refunds" as R
+O ..> C
+C ..> D
+O ..> R
+R ..> Y
+@enduml

@@ -1,0 +1,39 @@
+@startuml
+skinparam dpi 185
+skinparam defaultFontName Liberation Sans
+skinparam defaultFontSize 15
+skinparam shadowing false
+skinparam roundcorner 8
+skinparam ArrowColor #245269
+skinparam BackgroundColor white
+skinparam DefaultFontColor #122E41
+skinparam ClassBackgroundColor #F1F8F8
+skinparam ClassBorderColor #31766D
+skinparam UsecaseBackgroundColor #EAF5F3
+skinparam UsecaseBorderColor #31766D
+skinparam StateBackgroundColor #EAF5F3
+skinparam StateBorderColor #31766D
+skinparam ParticipantBackgroundColor #EAF5F3
+skinparam ParticipantBorderColor #31766D
+hide empty members
+class Pricing {
+ {static} calculate(Proposal, Rates) : Cost
+}
+interface PricingStrategy {
+ +price(units : int) : long
+}
+class WithFee {
+ inner : PricingStrategy
+ fee : long
+ +price(units : int) : long
+}
+class "Biểu thức lambda" as L <<strategy>> {
+ DISTANCE
+ PACKAGE
+ HOURLY
+}
+Pricing ..> PricingStrategy : chọn
+PricingStrategy <|.. L
+PricingStrategy <|.. WithFee
+WithFee o-right-> PricingStrategy : inner
+@enduml

@@ -1,0 +1,18 @@
+CREATE ROLE identity_app LOGIN PASSWORD 'local_identity';
+CREATE DATABASE identity_db OWNER identity_app;
+REVOKE CONNECT ON DATABASE identity_db FROM PUBLIC;
+CREATE ROLE moving_order_app LOGIN PASSWORD 'local_moving_order';
+CREATE DATABASE moving_order_db OWNER moving_order_app;
+REVOKE CONNECT ON DATABASE moving_order_db FROM PUBLIC;
+CREATE ROLE pricing_app LOGIN PASSWORD 'local_pricing';
+CREATE DATABASE pricing_db OWNER pricing_app;
+REVOKE CONNECT ON DATABASE pricing_db FROM PUBLIC;
+CREATE ROLE payment_app LOGIN PASSWORD 'local_payment';
+CREATE DATABASE payment_db OWNER payment_app;
+REVOKE CONNECT ON DATABASE payment_db FROM PUBLIC;
+CREATE ROLE dispatch_app LOGIN PASSWORD 'local_dispatch';
+CREATE DATABASE dispatch_db OWNER dispatch_app;
+REVOKE CONNECT ON DATABASE dispatch_db FROM PUBLIC;
+CREATE ROLE notification_app LOGIN PASSWORD 'local_notification';
+CREATE DATABASE notification_db OWNER notification_app;
+REVOKE CONNECT ON DATABASE notification_db FROM PUBLIC;

@@ -1,0 +1,28 @@
+@startuml
+skinparam dpi 190
+skinparam defaultFontName Liberation Sans
+skinparam defaultFontSize 15
+skinparam shadowing false
+skinparam ArrowColor #245269
+skinparam StateBackgroundColor #EAF5F3
+skinparam StateBorderColor #31766D
+hide empty description
+state "Trước khi chốt giá" as pre {
+  [*] -right-> PENDING
+  PENDING -right-> SURVEYING : survey
+  SURVEYING -right-> QUOTED : quote
+  QUOTED -left-> SURVEYING : revise
+}
+pre -down-> CANCELLED : cancel
+QUOTED -down-> CONFIRMED : accept
+CONFIRMED -down-> DEPOSIT_PAID : deposit
+DEPOSIT_PAID -left-> RESERVING : hold
+RESERVING -down-> ASSIGNED : assign
+RESERVING -left-> REFUND_PENDING : compensate
+REFUND_PENDING -up-> CANCELLED : refunded
+ASSIGNED -right-> IN_PROGRESS : start
+IN_PROGRESS -down-> DELIVERED : deliver
+DELIVERED -left-> COMPLETED : final
+COMPLETED -left-> [*]
+CANCELLED -left-> [*]
+@enduml

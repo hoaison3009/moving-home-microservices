@@ -1,0 +1,288 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+@layer base {
+  body {
+    @apply bg-slate-50 text-slate-800;
+    font:
+      15px/1.55 Arial,
+      sans-serif;
+  }
+  h1 {
+    @apply font-bold text-3xl tracking-tight;
+  }
+  h2 {
+    @apply font-bold text-2xl;
+  }
+  h3 {
+    @apply font-bold text-lg;
+  }
+  p {
+    @apply text-slate-500 text-sm;
+  }
+  button {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg font-semibold text-sm px-4 py-2.5 text-white transition;
+    background: #087563;
+  }
+  button:hover {
+    filter: brightness(0.94);
+  }
+  button:disabled {
+    opacity: 0.55;
+  }
+  button svg,
+  .step svg {
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+  }
+  input:not([type="checkbox"]),
+  select,
+  textarea {
+    @apply block rounded-lg border border-slate-200 p-3 text-base w-full font-normal bg-white text-slate-800 outline-teal-600;
+  }
+  label {
+    @apply grid gap-1 text-sm text-slate-600 font-semibold;
+  }
+  label:has(input[type="checkbox"]) {
+    @apply block;
+  }
+  input {
+    accent-color: #087563;
+  }
+}
+@layer components {
+  .login {
+    @apply min-h-screen grid md:grid-cols-2 gap-10 items-center text-white p-6 md:p-[8vw];
+    background: #113d39;
+  }
+  .login h1 {
+    @apply text-4xl lg:text-6xl mt-14 mb-6 leading-tight;
+  }
+  .login section p,
+  aside p {
+    color: #c1d8d3;
+  }
+  .login .panel {
+    @apply max-w-md w-full justify-self-center text-slate-800 md:p-10 gap-5;
+  }
+  .brand,
+  .row,
+  .step,
+  .route,
+  .trip,
+  header {
+    @apply flex items-center gap-3;
+  }
+  .row,
+  header,
+  .trip {
+    flex-wrap: wrap;
+  }
+  .brand {
+    @apply text-xl font-bold;
+  }
+  .brand svg,
+  .route svg {
+    color: #ffbe74;
+  }
+  .route {
+    @apply mt-14 max-w-xs;
+  }
+  .route i {
+    flex: 1;
+    border-top: 2px dashed #b0c7bd;
+  }
+  .layout {
+    @apply lg:grid min-h-screen;
+    grid-template-columns: 242px minmax(0, 1fr);
+  }
+  aside {
+    @apply p-5 flex flex-col gap-7 text-white lg:sticky lg:top-0 lg:h-screen lg:py-10;
+    background: #103934;
+  }
+  aside .brand {
+    padding-left: 14px;
+  }
+  nav {
+    @apply flex flex-wrap lg:grid gap-1;
+  }
+  aside button {
+    @apply bg-transparent text-teal-50 justify-start text-left font-normal hover:bg-white/10;
+  }
+  aside button.active {
+    background: #22544d;
+    color: #ffcf91;
+  }
+  nav b {
+    @apply text-xs rounded-full bg-orange-200 text-slate-800 px-2;
+  }
+  .profile {
+    @apply lg:mt-auto lg:border-t lg:pt-5 border-white/20 px-3 flex lg:block gap-4 items-center flex-wrap;
+  }
+  .profile button {
+    @apply lg:mt-4 p-0;
+  }
+  .work {
+    @apply p-5 md:p-10 max-w-7xl w-full mx-auto;
+  }
+  header {
+    @apply justify-between mb-7;
+  }
+  .stack,
+  .panel {
+    @apply flex flex-col gap-4;
+  }
+  .panel,
+  .stats > div {
+    @apply p-5 md:p-6 bg-white rounded-2xl border border-slate-200 min-w-0;
+    overflow-wrap: anywhere;
+  }
+  .panel > button:not(.order) {
+    align-self: flex-start;
+  }
+  .soft {
+    @apply bg-teal-50 text-teal-800;
+  }
+  .warn {
+    @apply bg-red-50 text-red-700;
+  }
+  .link {
+    @apply bg-transparent text-teal-700 px-0 text-left flex-wrap;
+  }
+  .grid2 {
+    @apply grid md:grid-cols-2 gap-4;
+  }
+  .columns {
+    @apply grid xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] gap-5;
+  }
+  .stats {
+    @apply grid grid-cols-3 gap-3;
+  }
+  .stats > div {
+    @apply p-3 md:p-5;
+  }
+  .stats > div:first-child {
+    @apply text-white bg-teal-800 border-none;
+  }
+  .stats > div:first-child p {
+    color: #c3ede6;
+  }
+  .stats strong {
+    @apply text-3xl block mt-2;
+  }
+  .order {
+    @apply grid grid-cols-2 gap-3 text-left bg-white border-t rounded-none border-slate-100 text-slate-800 font-normal p-2 pt-5 hover:bg-teal-50;
+  }
+  .order svg {
+    display: none;
+  }
+  .order b {
+    font-weight: bold;
+  }
+  .order p {
+    margin-top: 4px;
+  }
+  .tag {
+    @apply inline-flex text-xs font-bold text-sky-800 bg-sky-50 rounded-full px-3 py-1.5;
+  }
+  .PENDING,
+  .QUOTED,
+  .CONFIRMED,
+  .DELIVERED {
+    @apply bg-orange-50 text-orange-800;
+  }
+  .COMPLETED,
+  .DEPOSIT_PAID {
+    @apply text-teal-800 bg-teal-50;
+  }
+  .CANCELLED {
+    @apply bg-slate-100 text-slate-600;
+  }
+  .trip {
+    @apply p-4 rounded-xl bg-slate-50;
+  }
+  .step svg {
+    color: #13806b;
+  }
+  .step p {
+    @apply text-xs;
+  }
+  .line {
+    @apply border-t border-slate-100 pt-3;
+  }
+  .empty {
+    @apply grid justify-items-center py-12 text-slate-400 gap-3;
+  }
+  .toast {
+    @apply fixed bottom-6 right-6 shadow-lg z-10 bg-slate-800 text-white max-w-xs;
+  }
+  @media (min-width: 1150px) {
+    .order {
+      grid-template-columns: 1.2fr 2fr 1.15fr 1fr 20px;
+    }
+    .order svg {
+      display: block;
+    }
+  }
+}
+.saga-code {
+  font:
+    12px/1.45 ui-monospace,
+    monospace;
+  color: #225869;
+  background: #eef5f7;
+  padding: 6px 9px;
+  text-align: left;
+  white-space: normal;
+}
+.saga-code svg {
+  width: 14px;
+  height: 14px;
+}
+.saga-step {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  border-top: 1px solid #e5ecec;
+  padding-top: 12px;
+}
+.saga-step > span {
+  background: #d8f3ea;
+  color: #0d584e;
+  display: grid;
+  place-content: center;
+  border-radius: 50%;
+  min-width: 24px;
+  height: 24px;
+  font-size: 12px;
+}
+.saga-step b {
+  font-size: 13px;
+  letter-spacing: 0.03em;
+}
+.saga-step small {
+  color: #63778b;
+}
+.saga-step .row {
+  margin-top: 6px;
+}
+.trace-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 13px;
+  font-weight: bold;
+  color: #087563;
+  text-decoration: underline;
+}
+.COMPENSATED,
+.RELEASING,
+.REFUNDING {
+  background: #fff1dc;
+  color: #7a4515;
+}
+.SUCCEEDED {
+  background: #e1f6ee;
+  color: #13604e;
+}

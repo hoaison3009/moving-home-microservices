@@ -1,0 +1,27 @@
+@startuml
+skinparam dpi 185
+skinparam defaultFontName Liberation Sans
+skinparam shadowing false
+skinparam ArrowColor #245269
+skinparam ParticipantBackgroundColor #EAF5F3
+hide footbox
+participant "Gateway" as G
+participant "Dispatch" as D
+database "Outbox" as B
+queue "RabbitMQ" as Q
+participant "Order" as O
+G -> D : POST /assignments + traceparent
+D -> B : Lưu held và ngữ cảnh W3C
+D --> G : 201, X-Trace-Id
+... Sau khi giao dịch cục bộ hoàn tất ...
+B --> D : Đọc sự kiện cùng ngữ cảnh
+D -> D : Tạo span PRODUCER
+D -> Q : held + header traceparent
+Q -> O : Chuyển tiếp message
+O -> O : Tạo span CONSUMER
+O -> O : Ghi saga_steps và lệnh confirm
+note over G,O
+  Gateway và các service xuất span qua OTLP/HTTP
+  đến Jaeger ở cổng 4318.
+end note
+@enduml

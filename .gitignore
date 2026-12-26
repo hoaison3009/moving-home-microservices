@@ -1,0 +1,38 @@
+# Java / Spring Boot
+**/target/
+*.class
+*.jar
+*.war
+
+# Node.js / NestJS / React
+**/node_modules/
+**/dist/
+**/build/
+**/coverage/
+**/.vite/
+
+# Environment
+.env
+.env.*
+!.env.example
+
+# IntelliJ IDEA
+.idea/
+*.iml
+
+# VS Code
+.vscode/
+
+# Logs
+*.log
+logs/
+**/logs/
+
+# Operating system
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Temporary files
+*.tmp
+*.bak

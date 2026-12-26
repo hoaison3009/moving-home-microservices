@@ -1,0 +1,45 @@
+@startuml
+skinparam dpi 185
+skinparam defaultFontName Liberation Sans
+skinparam defaultFontSize 15
+skinparam shadowing false
+skinparam roundcorner 8
+skinparam ArrowColor #245269
+skinparam BackgroundColor white
+skinparam DefaultFontColor #122E41
+skinparam ClassBackgroundColor #F1F8F8
+skinparam ClassBorderColor #31766D
+skinparam UsecaseBackgroundColor #EAF5F3
+skinparam UsecaseBorderColor #31766D
+skinparam StateBackgroundColor #EAF5F3
+skinparam StateBorderColor #31766D
+skinparam ParticipantBackgroundColor #EAF5F3
+skinparam ParticipantBorderColor #31766D
+start
+:Khách gửi yêu cầu;
+:Kinh doanh tiếp nhận;
+repeat
+:Khảo sát và lập báo giá;
+:Khách xem chi tiết;
+repeat while (Cần điều chỉnh?) is (Có) not (Không)
+if (Chấp nhận?) then (Có)
+:Thu cọc thành công;
+:Chọn xe và nhân viên;
+while (Trùng lịch?) is (Có)
+:Đổi xe hoặc người;
+endwhile (Không)
+:Giữ lịch và chờ Saga xác nhận;
+if (Chốt lịch thành công?) then (Có)
+:Nhận việc và thực hiện chuyến;
+:Giao đồ đạc;
+:Thu phần còn lại;
+:Hoàn tất đơn;
+else (Không)
+:Nhả lịch và hoàn cọc;
+:Hủy sau khi đã hoàn;
+endif
+else (Không)
+:Hủy đơn;
+endif
+stop
+@enduml

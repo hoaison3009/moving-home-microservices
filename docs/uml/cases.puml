@@ -1,0 +1,44 @@
+@startuml
+skinparam dpi 185
+skinparam defaultFontName Liberation Sans
+skinparam defaultFontSize 15
+skinparam shadowing false
+skinparam roundcorner 8
+skinparam ArrowColor #245269
+skinparam BackgroundColor white
+skinparam DefaultFontColor #122E41
+skinparam ClassBackgroundColor #F1F8F8
+skinparam ClassBorderColor #31766D
+skinparam UsecaseBackgroundColor #EAF5F3
+skinparam UsecaseBorderColor #31766D
+skinparam StateBackgroundColor #EAF5F3
+skinparam StateBorderColor #31766D
+skinparam ParticipantBackgroundColor #EAF5F3
+skinparam ParticipantBorderColor #31766D
+left to right direction
+actor "Khách hàng" as C
+actor "Kinh doanh" as S
+actor "Điều phối" as D
+actor "Vận chuyển" as M
+actor "Quản trị" as A
+rectangle "Hệ thống chuyển nhà" {
+usecase "Tạo hoặc hủy yêu cầu" as UC1
+usecase "Duyệt hoặc yêu cầu báo lại" as UC2
+usecase "Đặt cọc và tất toán" as UC3
+usecase "Khảo sát và báo giá" as UC4
+usecase "Phân công chuyến" as UC5
+usecase "Kiểm tra lịch trùng" as UC6
+usecase "Cập nhật nhiệm vụ" as UC7
+usecase "Quản lý tài khoản và giá" as UC8
+}
+C -- UC1
+C -- UC2
+C -- UC3
+S -- UC4
+D -- UC5
+UC5 ..> UC6 : <<include>>
+M -- UC7
+A -- UC8
+A -- UC4
+A -- UC5
+@enduml

@@ -1,0 +1,83 @@
+@startuml
+skinparam dpi 185
+skinparam defaultFontName Liberation Sans
+skinparam defaultFontSize 15
+skinparam shadowing false
+skinparam roundcorner 8
+skinparam ArrowColor #245269
+skinparam BackgroundColor white
+skinparam DefaultFontColor #122E41
+skinparam ClassBackgroundColor #F1F8F8
+skinparam ClassBorderColor #31766D
+skinparam UsecaseBackgroundColor #EAF5F3
+skinparam UsecaseBorderColor #31766D
+skinparam StateBackgroundColor #EAF5F3
+skinparam StateBorderColor #31766D
+skinparam ParticipantBackgroundColor #EAF5F3
+skinparam ParticipantBorderColor #31766D
+hide empty members
+class Account {
+ id : UUID
+ username : String
+ role : String
+ active : boolean
+}
+class MovingOrder {
+ id : UUID
+ customer : UUID
+ status : OrderState
+ quote : UUID
+ revision : long
+ total : long
+}
+class Quotation {
+ orderId : UUID
+ revision : long
+ base : long
+ labor : long
+ extra : long
+}
+class Assignment {
+ orderId : UUID
+ mover : UUID
+ starts : Instant
+ ends : Instant
+}
+class Vehicle {
+ plate : String
+ active : boolean
+}
+class Payment {
+ kind : String
+ amount : long
+ status : String
+ requestKey : String
+}
+class History {
+ state : String
+ who : String
+ atTime : Instant
+}
+Account "1" -- "0..*" MovingOrder : đặt >
+MovingOrder "1" *-right- "1..*" History
+MovingOrder "1" -- "0..*" Quotation
+MovingOrder "1" -- "0..1" Assignment
+MovingOrder "1" -- "0..*" Payment
+Assignment "0..*" -- "1" Vehicle
+class BookingSaga {
+ sagaId : UUID
+ phase : String
+ attempt : int
+}
+class SagaStep {
+ step : String
+ traceId : String
+}
+class Refund {
+ amount : long
+ paymentId : UUID
+}
+MovingOrder "1" -left- "0..1" BookingSaga
+BookingSaga "1" *-- "0..*" SagaStep
+Payment "1" -- "0..1" Refund
+@enduml

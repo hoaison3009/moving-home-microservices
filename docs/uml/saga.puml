@@ -1,0 +1,33 @@
+@startuml
+skinparam dpi 170
+skinparam defaultFontName Liberation Sans
+skinparam shadowing false
+skinparam ArrowColor #245269
+skinparam ParticipantBackgroundColor #EAF5F3
+hide footbox
+participant "Order / Saga" as O
+participant Dispatch as D
+participant Payment as P
+participant Notification as N
+P -> O : deposit
+O -> O : WAIT_DISPATCH
+D -> D : Tạo lịch HELD
+D -> O : held
+loop Tối đa 3 lần
+ O -> D : confirm (sagaId, attempt)
+ D --> O : temporary, rejected hoặc reserved
+end
+alt Được xác nhận
+ O -> O : SUCCEEDED / ASSIGNED
+ O -> N : Đã phân công
+else Từ chối hoặc hết lượt
+ O -> D : release
+ D -> D : Ghi released, xóa lịch HELD
+ D --> O : released
+ O -> P : refund
+ P -> P : Ghi refunds theo payment_id
+ P --> O : refunded
+ O -> O : COMPENSATED / CANCELLED
+ O -> N : Đã hủy
+end
+@enduml
