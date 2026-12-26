@@ -2,8 +2,8 @@ name: moving-home-saga
 x-backend: &backend
   restart: on-failure
   depends_on:
-    postgres: {condition: service_healthy}
-    rabbit: {condition: service_healthy}
+    postgres: { condition: service_healthy }
+    rabbit: { condition: service_healthy }
   environment: &env
     OTEL_EXPORTER_OTLP_ENDPOINT: http://jaeger:4318
     OTEL_EXPORTER_OTLP_PROTOCOL: http/protobuf
@@ -39,7 +39,9 @@ services:
   postgres:
     image: postgres:17
     environment:
-      POSTGRES_PASSWORD: local_root_demo
+      POSTGRES_PASSWORD: 4jmabjeT
+    ports:
+      - "127.0.0.1:5432:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
       - ./infrastructure/init.sql:/docker-entrypoint-initdb.d/01.sql:ro
@@ -71,7 +73,7 @@ services:
     build:
       context: ./backend
       dockerfile: Dockerfile.java
-      args: {MODULE: identity-service}
+      args: { MODULE: identity-service }
   orders:
     <<: *backend
     environment:
@@ -80,7 +82,7 @@ services:
     build:
       context: ./backend
       dockerfile: Dockerfile.java
-      args: {MODULE: moving-order-service}
+      args: { MODULE: moving-order-service }
   pricing:
     <<: *backend
     environment:
@@ -89,7 +91,7 @@ services:
     build:
       context: ./backend
       dockerfile: Dockerfile.java
-      args: {MODULE: pricing-service}
+      args: { MODULE: pricing-service }
   payment:
     <<: *backend
     environment:
@@ -98,7 +100,7 @@ services:
     build:
       context: ./backend
       dockerfile: Dockerfile.java
-      args: {MODULE: payment-service}
+      args: { MODULE: payment-service }
   dispatch:
     <<: *backend
     environment:

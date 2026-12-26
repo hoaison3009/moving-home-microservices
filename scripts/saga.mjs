@@ -1,10 +1,11 @@
-// Run from the Gateway container or Node.js 22+ on the host.
 import assert from "node:assert/strict";
 import { setTimeout as sleep } from "node:timers/promises";
 import { randomUUID } from "node:crypto";
+
 const base = process.env.API || "http://localhost:5173/api";
 const jaeger = process.env.JAEGER_URL || "http://localhost:16686";
 const tokens = {};
+
 async function call(user, path, body, expected = 200, key) {
   const res = await fetch(base + "/" + path, {
     method: body ? "POST" : "GET",
@@ -20,11 +21,13 @@ async function call(user, path, body, expected = 200, key) {
   assert.equal(res.status, expected, path + " " + text.slice(0, 170));
   const trace = res.headers.get("x-trace-id");
   assert.match(trace || "", /^[a-f0-9]{32}$/);
+
   return { data: text ? JSON.parse(text) : null, trace };
 }
 for (const user of ["customer", "customer2", "sales", "dispatcher"]) {
   tokens[user] = (await call(user, "auth/login", { username: user, password: "Demo@123" })).data.token;
 }
+
 async function until(get, ok, info) {
   for (let i = 0; i < 80; i++) {
     const result = await get();
@@ -33,6 +36,7 @@ async function until(get, ok, info) {
   }
   throw new Error("Timeout: " + info);
 }
+
 async function verifyTrace(trace, compensated) {
   const required = [
     "api-gateway",
@@ -47,10 +51,14 @@ async function verifyTrace(trace, compensated) {
       const response = await fetch(jaeger + "/api/v3/traces/" + trace, {
         signal: AbortSignal.timeout(5000),
       });
+
       if (response.status === 404) return new Set();
+
       assert.ok(response.ok, "Jaeger returned " + response.status);
+
       const lines = (await response.text()).trim().split("\n");
       const services = new Set();
+
       for (const l of lines) {
         for (const entry of JSON.parse(l).result?.resourceSpans || []) {
           for (const scope of entry.scopeSpans)
@@ -73,10 +81,11 @@ async function verifyTrace(trace, compensated) {
     "http://localhost:16686/trace/" + trace,
   );
 }
+
 const scheduled = new Date(Date.now() + (40 + Math.random() * 365) * 86400000).toISOString();
 const vehicle = (await call("dispatcher", "vehicles")).data.find((v) => v.active).id;
 const mover = (await call("dispatcher", "users")).data.find((u) => u.username === "mover").id;
-const modes = ["EXHAUST", "REJECT", "RETRY"]; // same vehicle and time: released holds must be reusable
+const modes = ["EXHAUST", "REJECT", "RETRY"];
 for (const mode of modes) {
   const { data: order } = await call("customer", "orders", {
     origin: "12 Láng Hạ",
@@ -93,7 +102,9 @@ for (const mode of modes) {
       (o) => o.status === state,
       state,
     );
+
   await call("sales", path + "/survey", {});
+
   const { data: q } = await call("sales", "quotations", {
     orderId: id,
     method: "DISTANCE",
@@ -102,9 +113,11 @@ for (const mode of modes) {
     stairs: true,
     packing: true,
   });
+
   await waitState("QUOTED");
   await call("customer", path + "/accept", { quote: q.id });
   await call("customer2", path + "/saga", undefined, 403);
+
   const { trace: depositTrace, data: deposit } = await call(
     "customer",
     "payments",
@@ -119,7 +132,9 @@ for (const mode of modes) {
     { mode, orderId: id, mover, vehicle, hours: 2 },
     201,
   );
+
   console.log(mode, order.code, "sagaId", paid.sagaId, "traceId", trace);
+
   const compensated = mode !== "RETRY";
   await waitState(compensated ? "CANCELLED" : "ASSIGNED");
   const { data: steps } = await call("customer", path + "/saga");
@@ -137,12 +152,15 @@ for (const mode of modes) {
       ...(compensated ? ["RELEASING", "REFUNDING", "COMPENSATED"] : ["SUCCEEDED"]),
     ],
   );
+
   const payments = (await call("customer", "payments/" + id)).data;
   assert.equal(payments.length, 1);
   assert.equal(payments[0].id, deposit.id);
   assert.equal(payments[0].refund_amount, compensated ? deposit.amount : null);
+
   const a = (await call("dispatcher", "assignments")).data.filter((x) => x.order_id === id);
   assert.equal(a.length, compensated ? 0 : 1);
+
   await call(
     "customer",
     "payments",
