@@ -9,7 +9,9 @@ import type { Request, Response, NextFunction } from "express";
 class Gateway {}
 async function main() {
   const app = await NestFactory.create(Gateway, { bodyParser: false });
+
   setup(app);
+
   const identity = process.env.IDENTITY_URL || "http://localhost:8081";
   const routes: Record<string, string> = {
     auth: identity,
@@ -22,6 +24,7 @@ async function main() {
   };
   routes.vehicles = routes.assignments;
   routes.rates = routes.quotations;
+
   const proxies = new Map(
     Object.entries(routes).map(([key, target]) => [
       key,
@@ -39,6 +42,7 @@ async function main() {
       }),
     ]),
   );
+
   app.use(async (req: Request, res: Response, next: NextFunction) => {
     if (req.path === "/health") return res.json({ status: "UP" });
     const match = /^\/api\/([a-z]+)(?:\/[a-zA-Z0-9-]+)*$/.exec(req.path);
@@ -72,6 +76,7 @@ async function main() {
         res.status(503).json({ message: "Hệ thống đang khởi động" });
     }
   });
+
   await app.listen(3000, "0.0.0.0");
 }
 

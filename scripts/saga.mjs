@@ -6,6 +6,7 @@ const base = process.env.API || "http://localhost:5173/api";
 const jaeger = process.env.JAEGER_URL || "http://localhost:16686";
 const tokens = {};
 
+// #region Call API with user token, optional body, expected status, and optional idempotency key
 async function call(user, path, body, expected = 200, key) {
   const res = await fetch(base + "/" + path, {
     method: body ? "POST" : "GET",
@@ -24,10 +25,15 @@ async function call(user, path, body, expected = 200, key) {
 
   return { data: text ? JSON.parse(text) : null, trace };
 }
+// #endregion
+
+// #region Login 4 users and store their tokens
 for (const user of ["customer", "customer2", "sales", "dispatcher"]) {
   tokens[user] = (await call(user, "auth/login", { username: user, password: "Demo@123" })).data.token;
 }
+// #endregion
 
+// #region utilities to wait for a condition and verify Jaeger traces
 async function until(get, ok, info) {
   for (let i = 0; i < 80; i++) {
     const result = await get();
@@ -81,11 +87,14 @@ async function verifyTrace(trace, compensated) {
     "http://localhost:16686/trace/" + trace,
   );
 }
+// #endregion
 
+// #region Run 3 saga scenarios with different compensation modes
 const scheduled = new Date(Date.now() + (40 + Math.random() * 365) * 86400000).toISOString();
 const vehicle = (await call("dispatcher", "vehicles")).data.find((v) => v.active).id;
 const mover = (await call("dispatcher", "users")).data.find((u) => u.username === "mover").id;
 const modes = ["EXHAUST", "REJECT", "RETRY"];
+
 for (const mode of modes) {
   const { data: order } = await call("customer", "orders", {
     origin: "12 Láng Hạ",
@@ -172,3 +181,4 @@ for (const mode of modes) {
   await verifyTrace(trace, compensated);
 }
 console.log("PASS: 3 Saga scenarios, 3 distributed traces, no double charge.");
+// #endregion

@@ -7,7 +7,9 @@ endpoints.push('http://127.0.0.1:3000');
 for (let i = 0; i < 90; i++) {
   const statuses = await Promise.all(endpoints.map(async base => {
     try {
-      return (await fetch(base + '/health', { signal: AbortSignal.timeout(2500) })).ok;
+      return (await fetch(base + '/health', {
+        signal: AbortSignal.timeout(2500)
+      })).ok;
     }
     catch {
       return false;

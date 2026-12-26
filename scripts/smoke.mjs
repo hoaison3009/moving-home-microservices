@@ -5,6 +5,7 @@ import { setTimeout as sleep } from "node:timers/promises";
 const url = process.env.API || "http://localhost:5173/api";
 const tokens = {};
 
+// #region Call API with user token, optional body, expected status, and optional idempotency key
 async function call(user, path, body, status = 200, key) {
   const res = await fetch(url + "/" + path, {
     method: body ? "POST" : "GET",
@@ -23,13 +24,16 @@ async function call(user, path, body, status = 200, key) {
     );
   return raw && JSON.parse(raw);
 }
+// #endregion
 
+// #region 1. Login 6 users and store their tokens
 for (const u of ["customer", "sales", "dispatcher", "mover", "customer2", "admin"]) {
   tokens[u] = (await call(u, "auth/login", { username: u, password: "Demo@123" })).token;
 }
-
 console.log("01 OK • Đăng nhập 6 tài khoản");
+// #endregion
 
+// #region 2. Check permissions, cancel order, and block wrong status
 const customer = (path, body, status, key) => call("customer", path, body, status, key);
 async function wait(id, state) {
   for (let i = 0; i < 60; i++) {
@@ -55,7 +59,9 @@ await customer("orders/" + cancelled.id + "/cancel", {});
 await call("sales", "orders/" + cancelled.id + "/survey", {}, 409);
 
 console.log("02 OK • Phân quyền, hủy và chặn sai trạng thái");
+// #endregion
 
+// region 3. Create order, survey, quote, revise, accept, and pay deposit
 const rates = await call("sales", "rates");
 const total = rates.truck + 15 * rates.km + 3 * rates.staff + rates.stairs + rates.packing;
 async function prepare(revise) {
@@ -84,6 +90,9 @@ async function prepare(revise) {
 
 const id = await prepare(true);
 console.log("03 OK • Báo giá lại, tổng", total);
+// #endregion
+
+// region 4. Pay deposit, check idempotency, and handle failures
 const pay = (scenario, key, status = 200, orderId = id, kind = "DEPOSIT") =>
   customer("payments", { orderId, kind, scenario }, status, key);
 assert.equal((await pay("FAIL", uuid())).status, "FAILED");
@@ -97,7 +106,9 @@ await pay("OK", uuid(), 409);
 await wait(id, "DEPOSIT_PAID");
 
 console.log("04 OK • 5 request cùng key, chỉ 1 giao dịch thành công", results[0].id);
+// #endregion
 
+// #region 5. Simulate timeout, retrieve result, and assign vehicle and mover
 const other = await prepare(false);
 const k = uuid();
 
@@ -106,6 +117,9 @@ assert.equal((await pay("TIMEOUT", k, 200, other)).status, "SUCCESS");
 
 await wait(other, "DEPOSIT_PAID");
 console.log("05 OK • Mất phản hồi, truy xuất lại kết quả");
+// #endregion
+
+// #region 6. Assign vehicle and mover, handle conflict, complete assignment, and deliver order
 const dispatch = (p, b, s) => call("dispatcher", p, b, s);
 const vehicle = (await dispatch("vehicles")).find((x) => x.active).id;
 const people = await dispatch("users");
@@ -119,7 +133,9 @@ await dispatch(
 await wait(id, "ASSIGNED");
 
 console.log("06 OK • Xung đột lịch xe trả 409");
+// #endregion
 
+// #region 7. Check notifications and order history
 let status = "ASSIGNED";
 
 for (let i = 0; i < 6; i++) {
@@ -132,8 +148,11 @@ const last = await pay("OK", uuid(), 200, id, "FINAL");
 assert.equal(last.amount + results[0].amount, total);
 
 const o = await wait(id, "COMPLETED");
-console.log("07 OK • Giao hàng và tất toán", o.code);
 
+console.log("07 OK • Giao hàng và tất toán", o.code);
+// #endregion
+
+// #region 8. Check notifications and order history
 for (let i = 0; i < 30; i++) {
   if ((await customer("notifications")).some((n) => n.order_id === id && n.state === "COMPLETED"))
     break;
@@ -145,3 +164,4 @@ console.log(
   "08 OK • Thông báo và lịch sử",
   (await customer("orders/" + id + "/history")).map((x) => x.state).join(" → "),
 );
+// #endregion

@@ -14,7 +14,9 @@ import {
 import type { Request, Response, NextFunction } from "express";
 import type { INestApplication } from "@nestjs/common";
 
-const service = process.env.OTEL_SERVICE_NAME || process.argv[1]?.split("/").at(-2) || "node";
+const service =
+  process.env.OTEL_SERVICE_NAME || process.argv[1]?.split("/").at(-2) || "node";
+
 const sdk = new NodeSDK({
   serviceName: service,
   traceExporter: new OTLPTraceExporter(),
@@ -25,14 +27,22 @@ const sdk = new NodeSDK({
     new PgInstrumentation({ requireParentSpan: true }),
   ],
 });
+
 sdk.start();
-process.once("SIGTERM", () => void sdk.shutdown().finally(() => process.exit(0)));
+
+process.once(
+  "SIGTERM",
+  () => void sdk.shutdown().finally(() => process.exit(0)),
+);
+
 const tracer = trace.getTracer("moving-home");
+
 export function carrier() {
   const headers: Record<string, string> = {};
   propagation.inject(context.active(), headers);
   return headers;
 }
+
 export function audit(event: string, e: any = {}) {
   const span = trace.getActiveSpan();
   if (e.orderId) span?.setAttribute("order.id", e.orderId);
@@ -50,12 +60,15 @@ export function audit(event: string, e: any = {}) {
     }),
   );
 }
+
 export function setup(app: INestApplication) {
   app.use((req: Request, res: Response, next: NextFunction) => {
     const span = trace.getActiveSpan();
     const sc = span?.spanContext();
     if (sc) {
-      span?.updateName(req.method + " " + req.path.replace(/[0-9a-f-]{36}/g, ":id"));
+      span?.updateName(
+        req.method + " " + req.path.replace(/[0-9a-f-]{36}/g, ":id"),
+      );
       res.setHeader("X-Trace-Id", sc.traceId);
       res.once("finish", () =>
         console.log(
@@ -72,13 +85,16 @@ export function setup(app: INestApplication) {
     next();
   });
 }
+
 export async function scoped<T>(
   name: string,
   kind: SpanKind,
   parent: Record<string, any> | undefined,
   work: () => Promise<T>,
 ): Promise<T> {
-  const ctx = parent ? propagation.extract(ROOT_CONTEXT, parent) : context.active();
+  const ctx = parent
+    ? propagation.extract(ROOT_CONTEXT, parent)
+    : context.active();
   return tracer.startActiveSpan(name, { kind }, ctx, async (span) => {
     try {
       return await work();
@@ -91,6 +107,7 @@ export async function scoped<T>(
     }
   });
 }
+
 export async function request(url: string, headers: Record<string, string>) {
   return scoped(
     "GET " + new URL(url).pathname.replace(/[a-f0-9-]{36}/g, ":id"),
@@ -101,10 +118,14 @@ export async function request(url: string, headers: Record<string, string>) {
         headers: { ...headers, ...carrier() },
         signal: AbortSignal.timeout(5000),
       });
-      trace.getActiveSpan()?.setAttribute("http.response.status_code", res.status);
-      if (!res.ok) trace.getActiveSpan()?.setStatus({ code: SpanStatusCode.ERROR });
+      trace
+        .getActiveSpan()
+        ?.setAttribute("http.response.status_code", res.status);
+      if (!res.ok)
+        trace.getActiveSpan()?.setStatus({ code: SpanStatusCode.ERROR });
       return res;
     },
   );
 }
+
 export { SpanKind };
